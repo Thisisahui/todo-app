@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>多區塊代辦清單｜家庭 / 個人 / 工作</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f4f4f5;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .app {
+      margin: 32px 12px;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .app-header-main {
+      margin-bottom: 16px;
+    }
+
+    .app-title {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .app-subtitle {
+      font-size: 13px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-card {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      padding: 16px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      min-height: 260px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .section-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #eef2ff;
+      color: #4f46e5;
+    }
+
+    .section-subtitle {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-bottom: 8px;
+    }
+
+    .todo-form {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .todo-input {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid #d4d4d8;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .todo-input:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.1);
+    }
+
+    .btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .todo-empty {
+      font-size: 13px;
+      color: #9ca3af;
+      text-align: center;
+      padding: 10px 6px;
+      border-radius: 8px;
+      background: #f9fafb;
+      margin-top: 4px;
+    }
+
+    .todo-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: flex-start;
+      padding: 6px 0;
+      border-bottom: 1px solid #f3f4f6;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .todo-item:last-child {
+      border-bottom: none;
+    }
+
+    .todo-checkbox {
+      margin-top: 2px;
+    }
+
+    .todo-content {
+      flex: 1;
+    }
+
+    .todo-date {
+      font-size: 11px;
+      color: #6b7280;
+      margin-bottom: 2px;
+    }
+
+    .todo-text {
+      font-size: 13px;
+      word-break: break-word;
+    }
+
+    .todo-text.completed {
+      text-decoration: line-through;
+      color: #9ca3af;
+    }
+
+    .todo-actions {
+      margin-left: 4px;
+    }
+
+    .btn-small {
+      padding: 3px 6px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      background: #e5e7eb;
+      color: #4b5563;
+    }
+
+    .section-footer {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #9ca3af;
+      text-align: right;
+    }
+
+    .app-footer-main {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #9ca3af;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="app-header-main">
+      <div class="app-title">多區塊代辦清單</div>
+      <div class="app-subtitle">家庭、個人、工作分開管理；每件代辦自動標記建立日期</div>
+    </div>
+
+    <div class="grid">
+      <!-- 家庭 -->
+      <div class="section-card" data-section="family">
+        <div class="section-header">
+          <div class="section-title">家庭</div>
+          <div class="section-tag">HOME</div>
+        </div>
+        <div class="section-subtitle">家務、親子、家庭安排</div>
+
+        <form class="todo-form" data-form="family">
+          <input
+            type="text"
+            class="todo-input"
+            placeholder="輸入家庭代辦，例如：繳水電、整理浴室、接送小孩⋯"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary">新增</button>
+        </form>
+
+        <div class="todo-empty" data-empty="family">
+          目前沒有家庭代辦事項。
+        </div>
+
+        <ul class="todo-list" data-list="family"></ul>
+
+        <div class="section-footer" data-footer="family">
+          已完成 0 / 0
+        </div>
+      </div>
+
+      <!-- 個人 -->
+      <div class="section-card" data-section="personal">
+        <div class="section-header">
+          <div class="section-title">個人</div>
+          <div class="section-tag">ME</div>
+        </div>
+        <div class="section-subtitle">健康、學習、自我成長</div>
+
+        <form class="todo-form" data-form="personal">
+          <input
+            type="text"
+            class="todo-input"
+            placeholder="輸入個人代辦，例如：運動、閱讀、學習 Notion⋯"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary">新增</button>
+        </form>
+
+        <div class="todo-empty" data-empty="personal">
+          目前沒有個人代辦事項。
+        </div>
+
+        <ul class="todo-list" data-list="personal"></ul>
+
+        <div class="section-footer" data-footer="personal">
+          已完成 0 / 0
+        </div>
+      </div>
+
+      <!-- 工作 -->
+      <div class="section-card" data-section="work">
+        <div class="section-header">
+          <div class="section-title">工作</div>
+          <div class="section-tag">WORK</div>
+        </div>
+        <div class="section-subtitle">公司、客戶、專案執行</div>
+
+        <form class="todo-form" data-form="work">
+          <input
+            type="text"
+            class="todo-input"
+            placeholder="輸入工作代辦，例如：衛浴報價、回覆設計師、安排施工⋯"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary">新增</button>
+        </form>
+
+        <div class="todo-empty" data-empty="work">
+          目前沒有工作代辦事項。
+        </div>
+
+        <ul class="todo-list" data-list="work"></ul>
+
+        <div class="section-footer" data-footer="work">
+          已完成 0 / 0
+        </div>
+      </div>
+    </div>
+
+    <div class="app-footer-main" id="globalFooter">
+      全部區塊：已完成 0 / 0
+    </div>
+  </div>
+
+  <script>
+    // --- 常數與資料結構 ---
+    const STORAGE_KEY = "multi_section_todo_v1";
+
+    const SECTION_KEYS = ["family", "personal", "work"];
+
+    // todos 結構：
+    // {
+    //   family: [{ id, text, date, completed }],
+    //   personal: [...],
+    //   work: [...]
+    // }
+    let todos = {
+      family: [],
+      personal: [],
+      work: []
+    };
+
+    // --- 工具函式 ---
+    function formatDate(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function loadTodos() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { family: [], personal: [], work: [] };
+        const parsed = JSON.parse(raw);
+        // 簡單結構防呆
+        const base = { family: [], personal: [], work: [] };
+        return {
+          family: Array.isArray(parsed.family) ? parsed.family : [],
+          personal: Array.isArray(parsed.personal) ? parsed.personal : [],
+          work: Array.isArray(parsed.work) ? parsed.work : []
+        };
+      } catch (e) {
+        console.error("讀取代辦失敗：", e);
+        return { family: [], personal: [], work: [] };
+      }
+    }
+
+    function saveTodos() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+    }
+
+    // --- UI 更新：單一區塊 ---
+    function renderSection(sectionKey) {
+      const listEl = document.querySelector(`[data-list="${sectionKey}"]`);
+      const emptyEl = document.querySelector(`[data-empty="${sectionKey}"]`);
+      const footerEl = document.querySelector(`[data-footer="${sectionKey}"]`);
+
+      const items = todos[sectionKey] || [];
+      listEl.innerHTML = "";
+
+      if (items.length === 0) {
+        emptyEl.style.display = "block";
+      } else {
+        emptyEl.style.display = "block";
+        emptyEl.style.display = "none";
+      }
+
+      let completedCount = 0;
+
+      items.forEach((todo) => {
+        const li = document.createElement("li");
+        li.className = "todo-item";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "todo-checkbox";
+        checkbox.checked = todo.completed;
+
+        const content = document.createElement("div");
+        content.className = "todo-content";
+
+        const dateEl = document.createElement("div");
+        dateEl.className = "todo-date";
+        dateEl.textContent = `[${todo.date}]`;
+
+        const textEl = document.createElement("div");
+        textEl.className = "todo-text";
+        textEl.textContent = todo.text;
+
+        if (todo.completed) {
+          textEl.classList.add("completed");
+          completedCount++;
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "todo-actions";
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "btn-small";
+        deleteBtn.textContent = "刪除";
+
+        // 勾選事件
+        checkbox.addEventListener("change", () => {
+          todo.completed = checkbox.checked;
+          saveTodos();
+          renderAll();
+        });
+
+        // 刪除事件
+        deleteBtn.addEventListener("click", () => {
+          todos[sectionKey] = todos[sectionKey].filter((t) => t.id !== todo.id);
+          saveTodos();
+          renderAll();
+        });
+
+        actions.appendChild(deleteBtn);
+        content.appendChild(dateEl);
+        content.appendChild(textEl);
+
+        li.appendChild(checkbox);
+        li.appendChild(content);
+        li.appendChild(actions);
+
+        listEl.appendChild(li);
+      });
+
+      footerEl.textContent = `已完成 ${completedCount} / ${items.length}`;
+    }
+
+    // --- UI 更新：全部區塊與總計 ---
+    function renderAll() {
+      SECTION_KEYS.forEach(renderSection);
+
+      const globalFooter = document.getElementById("globalFooter");
+      let total = 0;
+      let done = 0;
+
+      SECTION_KEYS.forEach((key) => {
+        const list = todos[key] || [];
+        total += list.length;
+        done += list.filter((t) => t.completed).length;
+      });
+
+      globalFooter.textContent = `全部區塊：已完成 ${done} / ${total}`;
+    }
+
+    // --- 綁定表單事件 ---
+    function setupForms() {
+      SECTION_KEYS.forEach((sectionKey) => {
+        const form = document.querySelector(`[data-form="${sectionKey}"]`);
+        const input = form.querySelector(".todo-input");
+        const submitBtn = form.querySelector("button[type='submit']");
+
+        // 初始按鈕狀態
+        submitBtn.disabled = true;
+
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const text = input.value.trim();
+          if (!text) return;
+
+          const newTodo = {
+            id: Date.now() + Math.random(), // 避免不同區塊撞 id
+            text,
+            date: formatDate(new Date()),   // 固定建立當下日期
+            completed: false
+          };
+
+          todos[sectionKey].unshift(newTodo);
+          input.value = "";
+          submitBtn.disabled = true;
+
+          saveTodos();
+          renderAll();
+          input.focus();
+        });
+
+        input.addEventListener("input", () => {
+          const text = input.value.trim();
+          submitBtn.disabled = text.length === 0;
+        });
+      });
+    }
+
+    // --- 初始化 ---
+    (function init() {
+      todos = loadTodos();
+      setupForms();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
